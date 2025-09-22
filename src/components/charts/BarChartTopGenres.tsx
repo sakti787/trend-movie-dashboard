@@ -8,6 +8,8 @@ import {
   Title,
   Tooltip,
   Legend,
+  ChartOptions,
+  ChartData
 } from 'chart.js';
 import { Bar } from 'react-chartjs-2';
 
@@ -77,7 +79,7 @@ export default function BarChartTopGenres({ movies }: BarChartTopGenresProps) {
   };
 
   // Prepare data for the bar chart
-  const data = {
+  const data: ChartData<'bar'> = {
     labels: sortedGenres.map(([genre]) => genre),
     datasets: [
       {
@@ -92,7 +94,7 @@ export default function BarChartTopGenres({ movies }: BarChartTopGenresProps) {
   };
 
   // Configure options
-  const options = {
+  const options: ChartOptions<'bar'> = {
     responsive: true,
     maintainAspectRatio: false,
     plugins: {
@@ -118,8 +120,8 @@ export default function BarChartTopGenres({ movies }: BarChartTopGenresProps) {
         borderColor: 'rgba(14, 165, 233, 0.5)', // sky-500 with opacity
         borderWidth: 1,
         callbacks: {
-          label: function(context: any) {
-            const value = context.raw;
+          label: function(context) {
+            const value = context.raw as number;
             if (value >= 1000000000) {
               return `${context.dataset.label}: ${(value / 1000000000).toFixed(2)}B`;
             } else if (value >= 1000000) {
@@ -153,15 +155,16 @@ export default function BarChartTopGenres({ movies }: BarChartTopGenresProps) {
         },
         ticks: {
           color: '#94a3b8', // slate-400
-          callback: function(value: any) {
-            if (value >= 1000000000) {
-              return `${value / 1000000000}B`;
-            } else if (value >= 1000000) {
-              return `${value / 1000000}M`;
-            } else if (value >= 1000) {
-              return `${value / 1000}K`;
+          callback: function(value) {
+            const numValue = typeof value === 'string' ? parseFloat(value) : value;
+            if (numValue >= 1000000000) {
+              return `${numValue / 1000000000}B`;
+            } else if (numValue >= 1000000) {
+              return `${numValue / 1000000}M`;
+            } else if (numValue >= 1000) {
+              return `${numValue / 1000}K`;
             }
-            return `${value}`;
+            return `${numValue}`;
           }
         }
       },

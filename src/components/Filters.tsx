@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 
 // Define the Movie interface
 interface Movie {
@@ -79,7 +79,7 @@ export default function Filters({
   };
   
   // Handle mouse move for dragging
-  const handleMouseMove = (e: MouseEvent) => {
+  const handleMouseMove = useCallback((e: MouseEvent) => {
     if (!dragState.isDragging || !dragState.dragType || !sliderRef.current) return;
     
     const sliderRect = sliderRef.current.getBoundingClientRect();
@@ -98,12 +98,12 @@ export default function Filters({
       const newMax = Math.max(value, yearRange[0]);
       setYearRange([yearRange[0], newMax]);
     }
-  };
+  }, [dragState, maxYear, minYear, setYearRange, yearRange]);
   
   // Handle mouse up
-  const handleMouseUp = () => {
+  const handleMouseUp = useCallback(() => {
     setDragState({ isDragging: false, dragType: null });
-  };
+  }, []);
   
   // Add event listeners for dragging
   useEffect(() => {
@@ -116,7 +116,7 @@ export default function Filters({
       window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('mouseup', handleMouseUp);
     };
-  }, [dragState, yearRange]);
+  }, [dragState, handleMouseMove, handleMouseUp]);
   
   // Calculate thumb positions
   const minThumbPosition = ((yearRange[0] - minYear) / (maxYear - minYear)) * 100;

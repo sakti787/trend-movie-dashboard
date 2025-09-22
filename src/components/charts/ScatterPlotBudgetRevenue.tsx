@@ -8,6 +8,8 @@ import {
   Title,
   Tooltip,
   Legend,
+  ChartOptions,
+  ChartData
 } from 'chart.js';
 import { Scatter } from 'react-chartjs-2';
 
@@ -64,7 +66,7 @@ export default function ScatterPlotBudgetRevenue({ movies }: ScatterPlotBudgetRe
   };
 
   // Prepare data for the scatter plot
-  const data = {
+  const data: ChartData<'scatter'> = {
     datasets: [
       {
         label: 'Movies',
@@ -83,7 +85,7 @@ export default function ScatterPlotBudgetRevenue({ movies }: ScatterPlotBudgetRe
   };
 
   // Configure options
-  const options = {
+  const options: ChartOptions<'scatter'> = {
     responsive: true,
     maintainAspectRatio: false,
     plugins: {
@@ -109,11 +111,12 @@ export default function ScatterPlotBudgetRevenue({ movies }: ScatterPlotBudgetRe
         borderColor: 'rgba(14, 165, 233, 0.5)', // sky-500 with opacity
         borderWidth: 1,
         callbacks: {
-          label: function(context: any) {
-            return context.raw.title;
+          label: function(context) {
+            return (context.raw as { title: string }).title;
           },
-          afterLabel: function(context: any) {
-            const movie = movies.find(m => m.title_x === context.raw.title);
+          afterLabel: function(context) {
+            const title = (context.raw as { title: string }).title;
+            const movie = movies.find(m => m.title_x === title);
             if (movie) {
               return [
                 `Budget: ${formatCurrency(movie.budget)}`,
@@ -139,13 +142,14 @@ export default function ScatterPlotBudgetRevenue({ movies }: ScatterPlotBudgetRe
         },
         ticks: {
           color: '#94a3b8', // slate-400
-          callback: function(value: any) {
-            if (value >= 1000000) {
-              return `${value / 1000000}M`;
-            } else if (value >= 1000) {
-              return `${value / 1000}K`;
+          callback: function(value) {
+            const numValue = typeof value === 'string' ? parseFloat(value) : value;
+            if (numValue >= 1000000) {
+              return `${numValue / 1000000}M`;
+            } else if (numValue >= 1000) {
+              return `${numValue / 1000}K`;
             }
-            return `${value}`;
+            return `${numValue}`;
           }
         }
       },
@@ -160,15 +164,16 @@ export default function ScatterPlotBudgetRevenue({ movies }: ScatterPlotBudgetRe
         },
         ticks: {
           color: '#94a3b8', // slate-400
-          callback: function(value: any) {
-            if (value >= 1000000000) {
-              return `${value / 1000000000}B`;
-            } else if (value >= 1000000) {
-              return `${value / 1000000}M`;
-            } else if (value >= 1000) {
-              return `${value / 1000}K`;
+          callback: function(value) {
+            const numValue = typeof value === 'string' ? parseFloat(value) : value;
+            if (numValue >= 1000000000) {
+              return `${numValue / 1000000000}B`;
+            } else if (numValue >= 1000000) {
+              return `${numValue / 1000000}M`;
+            } else if (numValue >= 1000) {
+              return `${numValue / 1000}K`;
             }
-            return `${value}`;
+            return `${numValue}`;
           }
         }
       },
